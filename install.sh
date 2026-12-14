@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -e
 mkdir -p ~/.local/bin ~/.ssh
+mkdir -p ~/.local/share/applications
+[ -f desktop/brave-browser.desktop ] && cp -v desktop/brave-browser.desktop ~/.local/share/applications/ && update-desktop-database ~/.local/share/applications 2>/dev/null || true
 
 [ -f zshrc ] && cp -v zshrc ~/.zshrc
 [ -f Xmodmap ] && cp -v Xmodmap ~/.Xmodmap
