@@ -39,3 +39,4 @@ alias sync42="42sync"
 
 (zed-clean >/dev/null 2>&1 &)
 [ -f "$HOME/.local/bin/42hw-detect" ] && source "$HOME/.local/bin/42hw-detect"
+alias brave="brave-browser --disk-cache-size=52428800"
