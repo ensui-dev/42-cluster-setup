@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+set -e
+
+if [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+    cat << USAGE
+Usage: 42sync [COMMIT_MESSAGE]
+
+Captures live local configs (~/.zshrc, ~/.Xmodmap, ~/.gitconfig, ~/.config/zed/*.json,
+snippets, and ~/.local/bin scripts), commits any changes, and pushes both
+'zed-setup' and '42-cluster-setup' to GitHub.
+
+Options:
+  -h, --help     Show this help message and exit
+USAGE
+    exit 0
+fi
+
+MSG="${1:-Sync cluster and Zed configurations}"
+
+if [ -d "$HOME/repos/zed-setup" ]; then
+    echo "=== Syncing zed-setup ==="
+    cp -f ~/.config/zed/*.json ~/repos/zed-setup/config/ 2>/dev/null || true
+    [ -d ~/.config/zed/snippets ] && cp -rf ~/.config/zed/snippets ~/repos/zed-setup/config/
+    for f in zed-bootstrap zed-clean; do
+        [ -f ~/.local/bin/"$f" ] && cp -f ~/.local/bin/"$f" ~/repos/zed-setup/bin/
+    done
+    cd ~/repos/zed-setup
+    git add .
+    if ! git diff --cached --quiet; then
+        git commit -m "$MSG" && git push
+    else
+        echo "zed-setup already up to date."
+    fi
+fi
+
+if [ -d "$HOME/repos/42-cluster-setup" ]; then
+    echo ""
+    echo "=== Syncing 42-cluster-setup ==="
+    [ -f ~/.zshrc ] && cp -f ~/.zshrc ~/repos/42-cluster-setup/zshrc
+    [ -f ~/.Xmodmap ] && cp -f ~/.Xmodmap ~/repos/42-cluster-setup/Xmodmap
+    [ -f ~/.gitconfig ] && cp -f ~/.gitconfig ~/repos/42-cluster-setup/gitconfig
+    [ -f ~/.gitignore_global ] && cp -f ~/.gitignore_global ~/repos/42-cluster-setup/gitignore_global
+    for f in 42check 42clangd 42hw-detect 42readme 42space 42sync 42val; do
+        [ -f ~/.local/bin/"$f" ] && cp -f ~/.local/bin/"$f" ~/repos/42-cluster-setup/bin/
+    done
+    cd ~/repos/42-cluster-setup
+    git add .
+    if ! git diff --cached --quiet; then
+        git commit -m "$MSG" && git push
+    else
+        echo "42-cluster-setup already up to date."
+    fi
+fi

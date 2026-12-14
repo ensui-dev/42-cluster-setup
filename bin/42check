@@ -5,13 +5,15 @@ if [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
     cat << USAGE
 Usage: 42check [OPTIONS]
 
-Run a full pre-evaluation check in the current 42 project repository:
+Run a complete 8-point pre-evaluation check in the current 42 project repository:
   1. Verifies Norminette across the directory
-  2. Tests 'make re' and checks for Makefile relinking ('make' twice)
-  3. Lists external undefined symbols ('nm -u') to spot forbidden functions
-  4. Cleans build artifacts with 'make fclean'
-  5. Validates README.md compliance (italicized 42 curriculum first line)
-  6. Checks git status for leftover test files or untracked clutter
+  2. Checks Makefile for required rules (all, clean, fclean, re)
+  3. Tests 'make re' and checks for unnecessary relinking ('make' twice)
+  4. Audits compiled binary/library for forbidden global variables (nm)
+  5. Lists external undefined symbols ('nm -u') to spot forbidden functions
+  6. Cleans build artifacts with 'make fclean'
+  7. Validates README.md compliance (italicized 42 curriculum first line)
+  8. Checks git status for leftover test files or untracked clutter
 
 Options:
   -h, --help     Show this help message and exit
@@ -19,12 +21,22 @@ USAGE
     exit 0
 fi
 
-echo "=== [1/6] Norminette Check ==="
+echo "=== [1/8] Norminette Check ==="
 norminette
 
 echo ""
-echo "=== [2/6] Compilation & Relink Check (make re -> make) ==="
+echo "=== [2/8] Makefile Required Rules Check ==="
 if [ -f "Makefile" ]; then
+    for rule in all clean fclean re; do
+        if grep -Eq "^${rule}[[:space:]]*:" Makefile; then
+            echo "OK: Rule '${rule}' found."
+        else
+            echo "WARNING: Rule '${rule}' missing from Makefile!"
+        fi
+    done
+
+    echo ""
+    echo "=== [3/8] Compilation & Relink Check (make re -> make) ==="
     make re
     echo "--- Checking for relink ---"
     RELINK_OUT=$(make)
@@ -35,24 +47,35 @@ if [ -f "Makefile" ]; then
         echo "OK: No relink detected."
     fi
 
-    echo ""
-    echo "=== [3/6] External Symbols Check (nm -u) ==="
     TARGET=$(grep -E '^NAME[[:space:]]*[:?+]?=' Makefile | head -n 1 | sed -E 's/^NAME[[:space:]]*[:?+]?=[[:space:]]*//' | tr -d '\r')
+
+    echo ""
+    echo "=== [4/8] Global Variables Check (nm) ==="
     if [ -n "$TARGET" ] && [ -f "$TARGET" ]; then
+        GLOBALS=$(nm -g "$TARGET" 2>/dev/null | awk '$2 ~ /^[BDGS]$/ && $3 !~ /^(_|__)/ {print $3}' | sort -u)
+        if [ -n "$GLOBALS" ]; then
+            echo "WARNING: Possible global variables detected:"
+            echo "$GLOBALS"
+        else
+            echo "OK: No user global variables detected."
+        fi
+
+        echo ""
+        echo "=== [5/8] External Symbols Check (nm -u) ==="
         nm -u "$TARGET" 2>/dev/null | grep -vE ':$|^$' | sed -E 's/^[[:space:]]*U[[:space:]]+//' | grep -vE '^_' | sort -u || true
     else
-        echo "Target binary/library not found for symbol check."
+        echo "Target binary/library not found for symbol checks."
     fi
 
     echo ""
-    echo "=== [4/6] Cleanup Check (make fclean) ==="
+    echo "=== [6/8] Cleanup Check (make fclean) ==="
     make fclean
 else
-    echo "No Makefile found, skipping build, relink, symbol, and cleanup checks."
+    echo "No Makefile found, skipping Makefile/build/symbol checks."
 fi
 
 echo ""
-echo "=== [5/6] README.md Check ==="
+echo "=== [7/8] README.md Check ==="
 if [ -f "README.md" ]; then
     FIRST_LINE=$(head -n 1 README.md)
     if [[ "$FIRST_LINE" == \*This\ project\ has\ been\ created\ as\ part\ of\ the\ 42\ curriculum\ by* ]]; then
@@ -65,7 +88,7 @@ else
 fi
 
 echo ""
-echo "=== [6/6] Git Status Check ==="
+echo "=== [8/8] Git Status Check ==="
 git status -s
 echo ""
 echo "Pre-evaluation check finished!"
