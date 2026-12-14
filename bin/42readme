@@ -43,9 +43,9 @@ make
 \`\`\`
 
 ### Additional Makefile Rules
-* \`make clean\` — Removes object files (\`.o\`).
-* \`make fclean\` — Removes object files and the compiled binary/library.
-* \`make re\` — Recompiles the project from scratch.
+* \`make clean\` - Removes object files (\`.o\`).
+* \`make fclean\` - Removes object files and the compiled binary/library.
+* \`make re\` - Recompiles the project from scratch.
 
 ## Algorithm & Data Structure
 <!-- Detailed explanation and justification of the chosen algorithm(s) and data structure(s). -->
