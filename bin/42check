@@ -7,9 +7,11 @@ Usage: 42check [OPTIONS]
 
 Run a full pre-evaluation check in the current 42 project repository:
   1. Verifies Norminette across the directory
-  2. Tests 'make re' and cleans up with 'make fclean'
-  3. Checks README.md compliance (italicized 42 curriculum first line)
-  4. Checks git status for leftover test files or untracked clutter
+  2. Tests 'make re' and checks for Makefile relinking ('make' twice)
+  3. Lists external undefined symbols ('nm -u') to spot forbidden functions
+  4. Cleans build artifacts with 'make fclean'
+  5. Validates README.md compliance (italicized 42 curriculum first line)
+  6. Checks git status for leftover test files or untracked clutter
 
 Options:
   -h, --help     Show this help message and exit
@@ -17,20 +19,40 @@ USAGE
     exit 0
 fi
 
-echo "=== [1/4] Norminette Check ==="
+echo "=== [1/6] Norminette Check ==="
 norminette
 
 echo ""
-echo "=== [2/4] Compilation Check (make re -> make fclean) ==="
+echo "=== [2/6] Compilation & Relink Check (make re -> make) ==="
 if [ -f "Makefile" ]; then
     make re
+    echo "--- Checking for relink ---"
+    RELINK_OUT=$(make)
+    echo "$RELINK_OUT"
+    if echo "$RELINK_OUT" | grep -Eq 'cc |gcc |clang |ar '; then
+        echo "WARNING: Makefile relinked on second 'make'!"
+    else
+        echo "OK: No relink detected."
+    fi
+
+    echo ""
+    echo "=== [3/6] External Symbols Check (nm -u) ==="
+    TARGET=$(grep -E '^NAME[[:space:]]*[:?+]?=' Makefile | head -n 1 | sed -E 's/^NAME[[:space:]]*[:?+]?=[[:space:]]*//' | tr -d '\r')
+    if [ -n "$TARGET" ] && [ -f "$TARGET" ]; then
+        nm -u "$TARGET" 2>/dev/null | grep -vE ':$|^$' | sed -E 's/^[[:space:]]*U[[:space:]]+//' | grep -vE '^_' | sort -u || true
+    else
+        echo "Target binary/library not found for symbol check."
+    fi
+
+    echo ""
+    echo "=== [4/6] Cleanup Check (make fclean) ==="
     make fclean
 else
-    echo "No Makefile found, skipping build test."
+    echo "No Makefile found, skipping build, relink, symbol, and cleanup checks."
 fi
 
 echo ""
-echo "=== [3/4] README.md Check ==="
+echo "=== [5/6] README.md Check ==="
 if [ -f "README.md" ]; then
     FIRST_LINE=$(head -n 1 README.md)
     if [[ "$FIRST_LINE" == \*This\ project\ has\ been\ created\ as\ part\ of\ the\ 42\ curriculum\ by* ]]; then
@@ -43,7 +65,7 @@ else
 fi
 
 echo ""
-echo "=== [4/4] Git Status Check ==="
+echo "=== [6/6] Git Status Check ==="
 git status -s
 echo ""
 echo "Pre-evaluation check finished!"
