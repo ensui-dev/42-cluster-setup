@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+set -e
+
+if [ -f "README.md" ] && [ "$1" != "-f" ]; then
+    echo "README.md already exists in $(pwd). Run '42readme -f' to overwrite."
+    exit 1
+fi
+
+# Auto-detect project name from Makefile NAME or current folder
+PROJECT_NAME=$(basename "$(pwd)")
+TARGET_NAME=""
+if [ -f "Makefile" ]; then
+    TARGET_NAME=$(grep -E '^NAME[[:space:]]*[:?+]?=' Makefile | head -n 1 | sed -E 's/^NAME[[:space:]]*[:?+]?=[[:space:]]*//' | tr -d '\r')
+fi
+DISPLAY_NAME="${TARGET_NAME:-$PROJECT_NAME}"
+
+# Detect partners if passed as extra args (e.g., 42readme partner_login)
+LOGINS="${USER:-mju-ferr}"
+for arg in "$@"; do
+    if [ "$arg" != "-f" ]; then
+        LOGINS="$LOGINS, $arg"
+    fi
+done
+
+cat << INNER > README.md
+*This project has been created as part of the 42 curriculum by ${LOGINS}.*
+
+# ${DISPLAY_NAME}
+
+## Description
+<!-- Clearly present the project, its goal, and a brief overview of what it does. -->
+
+## Instructions
+
+### Compilation
+\`\`\`bash
+make
+\`\`\`
+
+### Execution
+\`\`\`bash
+./${DISPLAY_NAME} [arguments]
+\`\`\`
+
+### Additional Makefile Rules
+* \`make clean\` — Removes object files (\`.o\`).
+* \`make fclean\` — Removes object files and the compiled binary/library.
+* \`make re\` — Recompiles the project from scratch.
+
+## Algorithm & Data Structure
+<!-- Detailed explanation and justification of the chosen algorithm(s) and data structure(s). -->
+* **Data Structure:** 
+* **Algorithm:** 
+* **Complexity & Trade-offs:** 
+
+## Resources
+
+### Classic References
+* \`man\` pages & official C standard library documentation
+* <!-- Add relevant articles, RFCs, or tutorials here -->
+
+### AI Usage
+* **Tasks & Parts:** <!-- Specify exactly which tasks and parts of the project AI was used for (e.g., debugging edge cases, understanding concepts, writing test scripts, structuring documentation) or state if no AI was used. -->
+INNER
+
+echo "Generated 42-compliant README.md for '${DISPLAY_NAME}' (Authors: ${LOGINS})"
