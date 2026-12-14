@@ -11,34 +11,41 @@ Auto-detects the project target name from Makefile (NAME) or the folder name,
 and adapts the Execution section for static libraries (.a) vs executables.
 
 Options:
-  -f, --force    Overwrite an existing README.md
-  -h, --help     Show this help message and exit
+  -f, --force       Overwrite an existing README.md
+  -c, --codexion    Include Codexion-specific required concurrency sections
+  -h, --help        Show this help message and exit
 
 Examples:
-  42readme                 Generate README.md for solo project (author: \$USER)
+  42readme                 Generate standard README.md (author: \$USER)
+  42readme --codexion      Generate Codexion README.md with concurrency sections
   42readme peer1 peer2     Generate README.md with multiple 42 logins
-  42readme -f              Overwrite an existing README.md
 USAGE
         exit 0
     fi
 done
 
 FORCE=0
+CODEXION=0
 LOGINS="${USER:-mju-ferr}"
+
 for arg in "$@"; do
-    if [ "$arg" = "-f" ] || [ "$arg" = "--force" ]; then
-        FORCE=1
-    else
-        LOGINS="$LOGINS, $arg"
-    fi
+    case "$arg" in
+        -f|--force) FORCE=1 ;;
+        -c|--codexion) CODEXION=1 ;;
+        *) LOGINS="$LOGINS, $arg" ;;
+    esac
 done
+
+PROJECT_NAME=$(basename "$(pwd)")
+if [ "$PROJECT_NAME" = "codexion" ]; then
+    CODEXION=1
+fi
 
 if [ -f "README.md" ] && [ "$FORCE" -ne 1 ]; then
     echo "README.md already exists in $(pwd). Run '42readme -f' to overwrite."
     exit 1
 fi
 
-PROJECT_NAME=$(basename "$(pwd)")
 TARGET_NAME=""
 if [ -f "Makefile" ]; then
     TARGET_NAME=$(grep -E '^NAME[[:space:]]*[:?+]?=' Makefile | head -n 1 | sed -E 's/^NAME[[:space:]]*[:?+]?=[[:space:]]*//' | tr -d '\r')
@@ -52,11 +59,37 @@ Compile your C program alongside the generated \`${DISPLAY_NAME}\` static librar
 cc -Wall -Wextra -Werror main.c ${DISPLAY_NAME} -o program
 ./program
 \`\`\`"
+elif [ "$CODEXION" -eq 1 ]; then
+    EXEC_SECTION="### Execution
+\`\`\`bash
+./${DISPLAY_NAME} <number_of_coders> <time_to_burnout> <time_to_compile> <time_to_debug> <time_to_refactor> <number_of_compiles_required> <dongle_cooldown> <fifo|edf>
+\`\`\`
+Example:
+\`\`\`bash
+./${DISPLAY_NAME} 4 410 200 100 100 5 50 edf
+\`\`\`"
 else
     EXEC_SECTION="### Execution
 \`\`\`bash
 ./${DISPLAY_NAME} [arguments]
 \`\`\`"
+fi
+
+EXTRA_SECTIONS=""
+if [ "$CODEXION" -eq 1 ]; then
+    EXTRA_SECTIONS="
+## Blocking cases handled
+* **Deadlock Prevention (Coffman's Conditions):** <!-- Explain how circular wait is broken (e.g., asymmetric dongle acquisition order for even/odd coders or resource hierarchy) and how single-coder execution avoids hanging. -->
+* **Starvation Prevention:** <!-- Explain how FIFO arrival ordering and EDF (earliest burnout deadline with deterministic tie-breaking) ensure liveness. -->
+* **Dongle Cooldown Handling:** <!-- Explain how released dongles enforce \`dongle_cooldown\` ms via timestamps and \`pthread_cond_timedwait\` without busy-waiting. -->
+* **Precise Burnout Detection (\`<= 10 ms\`):** <!-- Explain how the dedicated monitor thread checks coder deadlines and halts the simulation immediately upon burnout or reaching \`number_of_compiles_required\`. -->
+* **Log Serialization:** <!-- Explain how output messages are serialized so lines never interleave. -->
+
+## Thread synchronization mechanisms
+* **Mutexes (\`pthread_mutex_t\`):** <!-- Describe per-dongle mutexes protecting dongle state/heap queues, per-coder state mutexes for \`last_compile_start\` and \`compile_count\`, print mutex, and simulation stop mutex. -->
+* **Condition Variables (\`pthread_cond_t\`):** <!-- Explain how coders wait on per-dongle condition variables (\`pthread_cond_wait\` / \`pthread_cond_timedwait\`) until they are at the top of the heap AND the dongle cooldown has expired, and how \`pthread_cond_broadcast\` wakes waiters on release or simulation stop. -->
+* **Race Condition Prevention:** <!-- Detail how shared state reads/writes between coder threads and the monitor thread are synchronized without data races. -->
+"
 fi
 
 cat << INNER > README.md
@@ -80,7 +113,7 @@ ${EXEC_SECTION}
 * \`make clean\` - Removes object files (\`.o\`).
 * \`make fclean\` - Removes object files and the compiled binary/library.
 * \`make re\` - Recompiles the project from scratch.
-
+${EXTRA_SECTIONS}
 ## Algorithm & Data Structure
 <!-- Detailed explanation and justification of the chosen algorithm(s) and data structure(s). -->
 * **Data Structure:** 
@@ -90,8 +123,8 @@ ${EXEC_SECTION}
 ## Resources
 
 ### Classic References
-* \`man\` pages & official C standard library documentation
-* <!-- Add relevant articles, RFCs, or tutorials here -->
+* POSIX Threads (\`pthreads\`) \`man\` pages (\`pthread_create\`, \`pthread_mutex_lock\`, \`pthread_cond_timedwait\`)
+* <!-- Add relevant articles, concurrency textbooks, or tutorials here -->
 
 ### AI Usage
 * **Tasks & Parts:** <!-- Specify exactly which tasks and parts of the project AI was used for (e.g., debugging edge cases, understanding concepts, writing test scripts, structuring documentation) or state if no AI was used. -->
