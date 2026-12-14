@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+cat << 'INNER' > .clangd
+CompileFlags:
+  Add: [-Wall, -Wextra, -Werror, -Iincludes, -Iinclude, -Iinc, -I.]
+INNER
+echo "Created .clangd in $(pwd)"
