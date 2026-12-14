@@ -1,4 +1,17 @@
 #!/usr/bin/env bash
+if [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+    cat << USAGE
+Usage: 42clangd [OPTIONS]
+
+Generate a .clangd configuration file in the current directory with 42 compiler
+flags (-Wall -Wextra -Werror) and common include paths (-Iincludes, -Iinclude, -Iinc, -I.).
+
+Options:
+  -h, --help     Show this help message and exit
+USAGE
+    exit 0
+fi
+
 cat << 'INNER' > .clangd
 CompileFlags:
   Add: [-Wall, -Wextra, -Werror, -Iincludes, -Iinclude, -Iinc, -I.]

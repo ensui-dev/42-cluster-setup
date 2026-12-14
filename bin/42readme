@@ -7,7 +7,8 @@ for arg in "$@"; do
 Usage: 42readme [OPTIONS] [PARTNER_LOGIN...]
 
 Generate a 42-compliant README.md template in the current directory.
-Auto-detects the project target name from Makefile (NAME) or the folder name.
+Auto-detects the project target name from Makefile (NAME) or the folder name,
+and adapts the Execution section for static libraries (.a) vs executables.
 
 Options:
   -f, --force    Overwrite an existing README.md
@@ -44,6 +45,20 @@ if [ -f "Makefile" ]; then
 fi
 DISPLAY_NAME="${TARGET_NAME:-$PROJECT_NAME}"
 
+if [[ "$DISPLAY_NAME" == *.a ]]; then
+    EXEC_SECTION="### Usage
+Compile your C program alongside the generated \`${DISPLAY_NAME}\` static library:
+\`\`\`bash
+cc -Wall -Wextra -Werror main.c ${DISPLAY_NAME} -o program
+./program
+\`\`\`"
+else
+    EXEC_SECTION="### Execution
+\`\`\`bash
+./${DISPLAY_NAME} [arguments]
+\`\`\`"
+fi
+
 cat << INNER > README.md
 *This project has been created as part of the 42 curriculum by ${LOGINS}.*
 
@@ -59,10 +74,7 @@ cat << INNER > README.md
 make
 \`\`\`
 
-### Execution
-\`\`\`bash
-./${DISPLAY_NAME} [arguments]
-\`\`\`
+${EXEC_SECTION}
 
 ### Additional Makefile Rules
 * \`make clean\` - Removes object files (\`.o\`).

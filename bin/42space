@@ -1,4 +1,17 @@
 #!/usr/bin/env bash
+if [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+    cat << USAGE
+Usage: 42space [OPTIONS]
+
+Display home directory quota usage, top 15 largest directories/files in ~,
+and sizes of safe-to-clear caches (Chrome, Firefox, VS Code, Zed, Cargo, npm).
+
+Options:
+  -h, --help     Show this help message and exit
+USAGE
+    exit 0
+fi
+
 echo "=== Home Quota Overview ==="
 df -h ~ | awk 'NR==1 || NR==2 {print}'
 echo ""
