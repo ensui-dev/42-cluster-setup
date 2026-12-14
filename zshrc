@@ -45,3 +45,31 @@ alias brave="brave-browser --disk-cache-size=52428800"
 setopt HIST_IGNORE_ALL_DUPS
 setopt HIST_SAVE_NO_DUPS
 setopt SHARE_HISTORY
+
+# Quick project & eval directory switcher
+proj() {
+  local target
+  target=$(ls -d ~/repos/* /tmp/42eval_* 2>/dev/null | xargs -n1 basename 2>/dev/null | sort -u)
+  if [ -z "$1" ]; then
+    echo "Available projects/evals:"
+    ls -d ~/repos/* /tmp/42eval_* 2>/dev/null || echo "None"
+    return 0
+  fi
+  if [ -d "$HOME/repos/$1" ]; then
+    cd "$HOME/repos/$1"
+  elif [ -d "/tmp/$1" ]; then
+    cd "/tmp/$1"
+  else
+    echo "Project '$1' not found in ~/repos or /tmp"
+  fi
+}
+
+# Instant screen lock
+alias lock="xdg-screensaver lock 2>/dev/null || gnome-screensaver-command -l 2>/dev/null"
+
+# Load fzf keybindings if installed on this cluster PC
+[ -f /usr/share/doc/fzf/examples/key-bindings.zsh ] && source /usr/share/doc/fzf/examples/key-bindings.zsh
+
+# Silent quota guard (warns only if home usage >= 80%)
+USED_PCT=$(df ~ | awk 'NR==2 {gsub("%",""); print $5}')
+[ "${USED_PCT:-0}" -ge 80 ] && echo "\033[1;31m[WARNING] Home quota is at ${USED_PCT}%! Run 'space' to free up space.\033[0m"

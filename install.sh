@@ -15,3 +15,10 @@ cp -v bin/* ~/.local/bin/ 2>/dev/null && chmod +x ~/.local/bin/* || true
 [ -f ~/.local/bin/42hw-detect ] && source ~/.local/bin/42hw-detect
 
 echo "42 cluster configuration deployed!"
+
+# Optionally bootstrap Zed if not yet installed
+if [ ! -f "$HOME/.local/bin/zed" ]; then
+    echo "Zed not found—cloning and bootstrapping zed-setup..."
+    git clone git@github.com:ensui-dev/zed-setup.git "$HOME/repos/zed-setup" 2>/dev/null || true
+    [ -x "$HOME/repos/zed-setup/bin/zed-bootstrap" ] && "$HOME/repos/zed-setup/bin/zed-bootstrap"
+fi
