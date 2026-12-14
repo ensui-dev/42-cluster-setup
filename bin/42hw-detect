@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+if [ "$1" = "-h" ] || [ "$arg" = "--help" ]; then
+    cat << USAGE
+Usage: source 42hw-detect
+
+Automatically detects Apple iMac (Cluster 1) vs. Dell PC (Cluster 2) via DMI
+sys_vendor and applies Apple Magic Keyboard Xmodmap + software OpenGL flags for
+Zed only when running on Apple hardware.
+USAGE
+    return 0 2>/dev/null || exit 0
+fi
+
+VENDOR=$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null || echo "Unknown")
+
+if [[ "$VENDOR" == *"Apple"* ]]; then
+    [ -n "$DISPLAY" ] && [ -f "$HOME/.Xmodmap" ] && xmodmap "$HOME/.Xmodmap" 2>/dev/null
+    alias zed="ZED_ALLOW_EMULATED_GPU=1 EGL_PLATFORM=x11 VK_ICD_FILENAMES=/nonexistent $HOME/.local/bin/zed"
+else
+    alias zed="$HOME/.local/bin/zed"
+fi

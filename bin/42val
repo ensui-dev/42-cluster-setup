@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+if [ "$1" = "-h" ] || [ "$1" = "--help" ] || [ $# -eq 0 ]; then
+    cat << USAGE
+Usage: 42val <program> [program_args...]
+
+Run a compiled binary under Valgrind with full leak checking, origin tracking,
+and open file descriptor tracking (ideal for minishell and philosophers).
+
+Example:
+  42val ./philo 5 800 200 200
+USAGE
+    exit 0
+fi
+
+valgrind --leak-check=full \
+         --show-leak-kinds=all \
+         --track-origins=yes \
+         --track-fds=yes \
+         "$@"

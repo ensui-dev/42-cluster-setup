@@ -121,12 +121,11 @@ alias francinette=/home/mju-ferr/francinette/tester.sh
 alias paco=/home/mju-ferr/francinette/tester.sh
 alias flake=/home/mju-ferr/.local/bin/flake8
 alias py=python3
-alias zed="ZED_ALLOW_EMULATED_GPU=1 EGL_PLATFORM=x11 VK_ICD_FILENAMES=/nonexistent ~/.local/bin/zed"
 export USER="mju-ferr"
 export MAIL="mju-ferr@student.42lisboa.com"
-[ -n "$DISPLAY" ] && xmodmap ~/.Xmodmap 2>/dev/null
 
 # Zed & 42 Utilities
 alias zclean="zed-clean"
 alias space="42space"
 (zed-clean >/dev/null 2>&1 &)
+[ -f "$HOME/.local/bin/42hw-detect" ] && source "$HOME/.local/bin/42hw-detect"

@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -e
+
+if [ "$1" = "-h" ] || [ "$1" = "--help" ]; then
+    cat << USAGE
+Usage: 42check [OPTIONS]
+
+Run a full pre-evaluation check in the current 42 project repository:
+  1. Verifies Norminette across the directory
+  2. Tests 'make re' and cleans up with 'make fclean'
+  3. Checks README.md compliance (italicized 42 curriculum first line)
+  4. Checks git status for leftover test files or untracked clutter
+
+Options:
+  -h, --help     Show this help message and exit
+USAGE
+    exit 0
+fi
+
+echo "=== [1/4] Norminette Check ==="
+norminette
+
+echo ""
+echo "=== [2/4] Compilation Check (make re -> make fclean) ==="
+if [ -f "Makefile" ]; then
+    make re
+    make fclean
+else
+    echo "No Makefile found, skipping build test."
+fi
+
+echo ""
+echo "=== [3/4] README.md Check ==="
+if [ -f "README.md" ]; then
+    FIRST_LINE=$(head -n 1 README.md)
+    if [[ "$FIRST_LINE" == \*This\ project\ has\ been\ created\ as\ part\ of\ the\ 42\ curriculum\ by* ]]; then
+        echo "OK: README.md header matches 42 requirement."
+    else
+        echo "WARNING: README.md first line does not match required italicized format!"
+    fi
+else
+    echo "WARNING: README.md is missing!"
+fi
+
+echo ""
+echo "=== [4/4] Git Status Check ==="
+git status -s
+echo ""
+echo "Pre-evaluation check finished!"

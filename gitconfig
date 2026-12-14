@@ -1,0 +1,7 @@
+[init]
+	defaultBranch = master
+[user]
+	name = Ensui
+	email = marioferreira0212@gmail.com
+[core]
+	excludesfile = /home/mju-ferr/.gitignore_global
