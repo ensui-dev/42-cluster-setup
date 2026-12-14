@@ -1,2 +1,5 @@
 #!/usr/bin/env bash
-exec /usr/bin/brave-browser --disk-cache-size=52428800 "$@"
+exec /usr/bin/brave-browser \
+  --disk-cache-size=52428800 \
+  --simulate-outdated-no-au='Tue, 31 Dec 2099 23:59:59 GMT' \
+  "$@"
