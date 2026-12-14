@@ -65,7 +65,7 @@ proj() {
 }
 
 # Instant screen lock
-alias lock="xdg-screensaver lock 2>/dev/null || gnome-screensaver-command -l 2>/dev/null"
+alias lock="ft_lock"
 
 # Load fzf keybindings if installed on this cluster PC
 [ -f /usr/share/doc/fzf/examples/key-bindings.zsh ] && source /usr/share/doc/fzf/examples/key-bindings.zsh
