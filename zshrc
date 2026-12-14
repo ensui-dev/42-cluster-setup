@@ -16,9 +16,9 @@ export USER="mju-ferr"
 export MAIL="mju-ferr@student.42lisboa.com"
 
 # 42 Compilers, Sanitizers & Linters
-alias c="cc -Wall -Wextra -Werror -g"
-alias ccsan="cc -Wall -Wextra -Werror -g -fsanitize=address,undefined"
-alias cctsan="cc -Wall -Wextra -Werror -g -pthread -fsanitize=thread"
+alias c="cc -Wall -Wextra -Werror -g -fdiagnostics-color=always"
+alias ccsan="cc -Wall -Wextra -Werror -g -fdiagnostics-color=always -fsanitize=address,undefined"
+alias cctsan="cc -Wall -Wextra -Werror -g -fdiagnostics-color=always -pthread -fsanitize=thread"
 alias n="norminette"
 alias norm="norminette"
 alias v="vim"
