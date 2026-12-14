@@ -1,4 +1,5 @@
 [Desktop Entry]
+StartupWMClass=brave-browser
 Version=1.0
 Name=Brave Web Browser
 # Only KDE 4 seems to use GenericName, so we reuse the KDE strings.
