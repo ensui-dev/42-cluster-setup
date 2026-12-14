@@ -19,6 +19,6 @@ echo "=== Top Space Consumers in ~ ==="
 du -sh ~/* ~/.[!.]* 2>/dev/null | sort -h | tail -n 15
 echo ""
 echo "=== Safe Caches You Can Clear ==="
-for d in ~/.cache/google-chrome ~/.cache/mozilla ~/.config/BraveSoftware/Brave-Browser/Default/Cache ~/.config/Code/Cache ~/.config/Code/CachedData ~/.local/share/zed/hang_traces ~/.local/share/zed/logs ~/.npm ~/.cargo; do
+for d in ~/.cache/google-chrome ~/.cache/mozilla ~/.cache/BraveSoftware ~/.config/Code/Cache ~/.config/Code/CachedData ~/.local/share/zed/hang_traces ~/.local/share/zed/logs ~/.npm ~/.cargo; do
   [ -e "$d" ] && du -sh "$d" 2>/dev/null
 done
