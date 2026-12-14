@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+set -e
+
+if [ "$1" = "-h" ] || [ "$1" = "--help" ] || [ $# -eq 0 ]; then
+    cat << USAGE
+Usage: 42new <project_name> [--lib]
+
+Initialize a Norm-compliant 42 C project directory with:
+  - srcs/main.c and includes/<project_name>.h
+  - No-relink Makefile (-Wall -Wextra -Werror, all, clean, fclean, re)
+  - .clangd configuration (via 42clangd)
+  - 42-compliant README.md (via 42readme)
+  - Git repository initialized
+
+Options:
+  --lib          Configure Makefile to build a static library (lib<name>.a)
+  -h, --help     Show this help message and exit
+USAGE
+    exit 0
+fi
+
+PROJ="$1"
+IS_LIB=0
+[ "$2" = "--lib" ] && IS_LIB=1
+
+if [ -e "$PROJ" ]; then
+    echo "Error: '$PROJ' already exists."
+    exit 1
+fi
+
+mkdir -p "$PROJ/srcs" "$PROJ/includes"
+cd "$PROJ"
+
+UPPER=$(echo "$PROJ" | tr '[:lower:]-' '[:upper:]_')
+
+cat << INNER > "includes/${PROJ}.h"
+#ifndef ${UPPER}_H
+# define ${UPPER}_H
+
+# include <unistd.h>
+# include <stdlib.h>
+
+#endif
+INNER
+
+cat << INNER > "srcs/main.c"
+#include "${PROJ}.h"
+
+int	main(int argc, char **argv)
+{
+	(void)argc;
+	(void)argv;
+	return (0);
+}
+INNER
+
+if [ "$IS_LIB" -eq 1 ]; then
+    TARGET="lib${PROJ}.a"
+    LINK_CMD="ar rcs \$(NAME) \$(OBJS)"
+else
+    TARGET="${PROJ}"
+    LINK_CMD="\$(CC) \$(CFLAGS) \$(OBJS) -o \$(NAME)"
+fi
+
+cat << INNER > Makefile
+NAME		= ${TARGET}
+CC			= cc
+CFLAGS		= -Wall -Wextra -Werror
+INC			= -Iincludes
+
+SRCS		= srcs/main.c
+OBJS		= \$(SRCS:.c=.o)
+
+all: \$(NAME)
+
+\$(NAME): \$(OBJS)
+	${LINK_CMD}
+
+%.o: %.c
+	\$(CC) \$(CFLAGS) \$(INC) -c \$< -o \$@
+
+clean:
+	rm -f \$(OBJS)
+
+fclean: clean
+	rm -f \$(NAME)
+
+re: fclean all
+
+.PHONY: all clean fclean re
+INNER
+
+42clangd
+42readme
+git init -q
+echo "Initialized 42 project '$PROJ' in $(pwd)"

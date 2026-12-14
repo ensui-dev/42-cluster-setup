@@ -1,0 +1,3 @@
+
+Host *.42lisboa.com
+    StrictHostKeyChecking accept-new

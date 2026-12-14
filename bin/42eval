@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+set -e
+
+if [ "$1" = "-h" ] || [ "$1" = "--help" ] || [ $# -eq 0 ]; then
+    cat << USAGE
+Usage: 42eval <vogsphere_or_git_url> [OPTIONS]
+
+Clone a peer evaluation repository into /tmp (using 0 MB of home quota),
+run Norminette and Makefile checks, and open it in Zed.
+
+Options:
+  --clean        Remove all /tmp/42eval_* directories
+  -h, --help     Show this help message and exit
+USAGE
+    exit 0
+fi
+
+if [ "$1" = "--clean" ]; then
+    rm -rf /tmp/42eval_*
+    echo "Cleaned all /tmp/42eval_* directories."
+    exit 0
+fi
+
+EVAL_DIR="/tmp/42eval_$(date +%Y%m%d_%H%M%S)"
+echo "=== Cloning into $EVAL_DIR ==="
+git clone "$1" "$EVAL_DIR"
+cd "$EVAL_DIR"
+
+echo ""
+echo "=== Norminette Check ==="
+norminette || true
+
+echo ""
+echo "=== Files & Makefile Rules ==="
+ls -la
+if [ -f "Makefile" ]; then
+    grep -E '^[a-zA-Z0-9_-]+:' Makefile || true
+fi
+
+echo ""
+echo "Opening in Zed (remember: repository is located at $EVAL_DIR)..."
+ZED_ALLOW_EMULATED_GPU=1 EGL_PLATFORM=x11 VK_ICD_FILENAMES=/nonexistent ~/.local/bin/zed "$EVAL_DIR" >/dev/null 2>&1 &

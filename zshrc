@@ -40,3 +40,8 @@ alias sync42="42sync"
 (zed-clean >/dev/null 2>&1 &)
 [ -f "$HOME/.local/bin/42hw-detect" ] && source "$HOME/.local/bin/42hw-detect"
 alias brave="brave-browser --disk-cache-size=52428800"
+
+# Clean, deduplicated history shared across all terminal tabs
+setopt HIST_IGNORE_ALL_DUPS
+setopt HIST_SAVE_NO_DUPS
+setopt SHARE_HISTORY

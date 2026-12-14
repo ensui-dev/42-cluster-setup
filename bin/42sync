@@ -40,7 +40,7 @@ if [ -d "$HOME/repos/42-cluster-setup" ]; then
     [ -f ~/.Xmodmap ] && cp -f ~/.Xmodmap ~/repos/42-cluster-setup/Xmodmap
     [ -f ~/.gitconfig ] && cp -f ~/.gitconfig ~/repos/42-cluster-setup/gitconfig
     [ -f ~/.gitignore_global ] && cp -f ~/.gitignore_global ~/repos/42-cluster-setup/gitignore_global
-    for f in 42check 42clangd 42hw-detect 42readme 42space 42sync 42val; do
+    for f in 42check 42clangd 42eval 42hw-detect 42new 42readme 42space 42sync 42val brave-browser; do
         [ -f ~/.local/bin/"$f" ] && cp -f ~/.local/bin/"$f" ~/repos/42-cluster-setup/bin/
     done
     cd ~/repos/42-cluster-setup
